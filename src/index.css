@@ -19,48 +19,157 @@
   src: url(./assets/fonts/SplineSansMono-VariableFont_wght.woff2);
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ---------- Theme tokens ----------
+   Values are "R G B" so Tailwind can add opacity (see tailwind.config.js).
+   Dark is the default; <html class="light"> switches to light mode and
+   <html data-accent="..."> picks the accent colour. */
+:root {
+  --z-900: 24 24 27;   /* page background */
+  --z-800: 39 39 42;   /* cards */
+  --z-600: 82 82 91;
+  --z-500: 113 113 122;
+  --z-400: 161 161 170;
+  --z-300: 212 212 216;
+  --fg: 255 255 255;   /* main text */
+  --ink: 24 24 27;     /* text on accent-coloured buttons */
+  --accent: 21 245 186;
+  --line: 255 255 255; /* hairlines / dot grid */
+  color-scheme: dark;
 }
-html, body {
-    height: 100%;
-    width: 100%;
-    scroll-behavior: smooth;
+:root.light {
+  --z-900: 246 248 250;
+  --z-800: 255 255 255;
+  --z-600: 203 213 225;
+  --z-500: 100 116 139;
+  --z-400: 71 85 105;
+  --z-300: 51 65 85;
+  --fg: 15 23 42;
+  --ink: 255 255 255;
+  --line: 15 23 42;
+  color-scheme: light;
+}
+
+/* Accent colours: bright for dark mode, deeper for light mode (readable on white) */
+:root[data-accent="mint"]   { --accent: 21 245 186; }
+:root[data-accent="sky"]    { --accent: 56 189 248; }
+:root[data-accent="violet"] { --accent: 167 139 250; }
+:root[data-accent="amber"]  { --accent: 251 191 36; }
+:root[data-accent="rose"]   { --accent: 251 113 133; }
+:root.light, :root.light[data-accent="mint"] { --accent: 5 150 105; }
+:root.light[data-accent="sky"]    { --accent: 2 132 199; }
+:root.light[data-accent="violet"] { --accent: 124 58 237; }
+:root.light[data-accent="amber"]  { --accent: 217 119 6; }
+:root.light[data-accent="rose"]   { --accent: 225 29 72; }
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 100%;
+  scroll-behavior: smooth;
+  background: rgb(var(--z-900));
+  transition: background-color 0.3s ease;
+}
+html {
+  scroll-padding-top: 88px;
 }
 
 ::-webkit-scrollbar {
   display: none !important;
 }
 
+::selection {
+  background: rgb(var(--accent));
+  color: rgb(var(--ink));
+}
+
+/* Soft brand glow behind the page */
+.page-bg {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgb(var(--accent) / 0.10), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 40%, rgb(var(--accent) / 0.06), transparent 60%),
+    rgb(var(--z-900));
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Subtle dot grid for the hero */
+.dot-grid {
+  background-image: radial-gradient(rgb(var(--line) / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.section {
+  @apply w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 py-16 lg:py-24;
+}
+
+.glass-card {
+  @apply bg-zinc-800/60 border border-white/5 rounded-2xl backdrop-blur-sm;
+}
+:root.light .glass-card {
+  border-color: rgb(15 23 42 / 0.08);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+}
+
+.chip {
+  @apply inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm border border-cyenH/30 bg-cyenH/10 text-cyenH leading-none;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-cyenH text-ink font-bold font-[SplineSans] transition hover:shadow-[0_0_24px_rgb(var(--accent)/0.45)] hover:-translate-y-0.5;
+}
+.btn-outline {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border-2 border-cyenH text-white font-[SplineSans] transition hover:bg-cyenH hover:text-ink hover:-translate-y-0.5;
+}
+
 form .input-div {
   display: flex;
   flex-direction: column !important;
-  gap: 5px;
+  gap: 6px;
 }
-input, textarea {
-  background: transparent;
-  border-bottom: 2px solid #15F5BA;
+form .input-div label {
+  font-size: 0.85rem;
+  color: rgb(var(--z-400));
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+input,
+textarea {
+  background: rgb(var(--z-900) / 0.7);
+  border: 1px solid rgb(var(--line) / 0.1);
+  color: rgb(var(--fg));
+  border-radius: 10px;
   outline: none;
-  padding: 4px 6px;
+  padding: 12px 14px;
   width: 100%;
+  font-size: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus,
+textarea:focus {
+  border-color: rgb(var(--accent));
+  box-shadow: 0 0 0 3px rgb(var(--accent) / 0.15);
 }
 
-/* Initial state for all h1 elements that are not the last child */
-nav h1:not(:last-child)::after {
-  content: '';
+/* Nav underline on hover (all links except the Resume button) */
+nav .nav-link::after {
+  content: "";
   display: block;
   width: 0;
   height: 2px;
-  background: #15F5BA;
-  transition: width 0.3s ease; /* Adding a transition for a smooth effect */
+  background: rgb(var(--accent));
+  transition: width 0.3s ease;
 }
-
-/* On hover, target the ::after pseudo-element of the same h1 */
-nav h1:not(:last-child):hover::after {
+nav .nav-link:hover::after,
+nav .nav-link.active::after {
   width: 100%;
 }
-
-
-
+nav .nav-link.active {
+  color: rgb(var(--accent));
+}
+input::placeholder,
+textarea::placeholder {
+  color: rgb(var(--z-500));
+}

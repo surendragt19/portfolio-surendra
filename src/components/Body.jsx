@@ -2,17 +2,19 @@ import AboutSection from "./AboutSection";
 import Contact from "./Contact";
 import HomeSection from "./HomeSection";
 import Projects from "./Projects";
+import Experience from "./Experience";
 
 
 
 const Body = () => {
   return (
-    <div className="w-full flex flex-col items-center justify-center">
+    <main className="w-full">
       <HomeSection />
       <AboutSection />
+      <Experience />
       <Projects />
       <Contact />
-    </div>
+    </main>
   );
 };
 

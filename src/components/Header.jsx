@@ -1,93 +1,167 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FaRegFilePdf } from "react-icons/fa";
+import ThemeControls from "./ThemeControls";
+
+const links = [
+  { href: "#home", label: "Home" },
+  { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience" },
+  { href: "#projects", label: "Projects" },
+  { href: "#contact", label: "Contacts" },
+];
 
 const Header = () => {
   const header = useRef(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("#home");
+  const [progress, setProgress] = useState(0);
 
-  // GSAP animation for the header text
+  // Logo intro animation
   useGSAP(
     () => {
       gsap.from(".logo span", {
         y: 50,
         duration: 0.7,
         opacity: 0,
-        delay: 0.5,
-        stagger: 0.3,
+        delay: 0.3,
+        stagger: 0.15,
       });
     },
     { scope: header }
   );
 
-  // GSAP animation for the mobile menu
-  useGSAP(
-    () => {
-      if (isMenuOpen) {
-        gsap.to(menuRef.current, { x: 0, duration: 0.5, ease: "power3.inOut" });
-      } else {
-        gsap.to(menuRef.current, { x: "-100%", duration: 0.5, ease: "power3.inOut" });
-      }
-    },
-    [isMenuOpen]
-  );
+  // Header background on scroll + highlight the section in view
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+      let current = "#home";
+      links.forEach(({ href }) => {
+        const el = document.querySelector(href);
+        if (el && el.getBoundingClientRect().top <= 120) current = href;
+      });
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Lock page scroll while the mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? "hidden" : "";
+  }, [isMenuOpen]);
 
   return (
-    <div
+    <header
       ref={header}
-      className="fixed z-30 w-full lg:px-32 px-4 py-5 flex justify-between items-center bg-zinc-900/70 backdrop-blur-sm"
+      className={`fixed top-0 z-30 w-full transition-all duration-300 ${
+        scrolled
+          ? "bg-zinc-900/80 backdrop-blur-md border-b border-white/5 shadow-lg shadow-black/20"
+          : "bg-transparent"
+      }`}
     >
-      <h1 className="logo flex-1 relative lg:text-3xl text-xl overflow-hidden font-bold font-[Roboto-Bold] ">
-        <span className="inline-block">&lt;</span>
-        <span className="text-[#15F5BA] inline-block">/</span>
-        <span className="inline-block">Surendra</span>
-        <span className="text-[#15F5BA] inline-block">.</span>
-        <span className="inline-block">&gt;</span>
-      </h1>
-      <div className="nav-cont hidden lg:block">
-        <nav className="flex flex-1 cursor-pointer justify-center items-center gap-5 font-[SplineSans] font-medium">
-          <h1><a href="#home">Home</a></h1>
-          <h1><a href="#about">About</a></h1>
-          <h1><a href="#projects">Projects</a></h1>
-          <h1><a href="#contact">Contacts</a></h1>
-          <h1 className="px-4 py-2 border-2 border-cyenH rounded-lg hover:bg-cyenH hover:text-zinc-800 transition ease-linear flex items-center gap-2 justify-start">
-            <a href="https://drive.google.com/file/d/1bJ16JlfljhAaTEP5GadBev6tNZRLSWoF/view?usp=drivesdk" className="flex items-center gap-2" target="_blank">
-              <FaRegFilePdf />
-              Resume
-            </a>
-          </h1>
-        </nav>
-      </div>
-      <i 
-        className="ri-menu-fill text-2xl lg:hidden cursor-pointer" 
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
-      ></i>
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 py-4 flex justify-between items-center">
+        <a href="#home" className="logo relative text-xl lg:text-3xl overflow-hidden font-bold font-[Roboto-Bold]">
+          <span className="inline-block">&lt;</span>
+          <span className="text-cyenH inline-block">/</span>
+          <span className="inline-block">Surendra</span>
+          <span className="text-cyenH inline-block">.</span>
+          <span className="inline-block">&gt;</span>
+        </a>
 
-      {/* Mobile Menu */}
-      <div
-        ref={menuRef}
-        className="fixed top-0 left-0 h-screen w-2/3 bg-zinc-900 p-8 z-40 transform -translate-x-full lg:hidden"
-      >
-        <i 
-          className="ri-close-fill text-2xl cursor-pointer" 
-          onClick={() => setIsMenuOpen(false)}
-        ></i>
-        <nav className="flex flex-col mt-8 gap-5 font-[SplineSans] font-medium">
-          <h1><a href="#home" onClick={() => setIsMenuOpen(false)}>Home</a></h1>
-          <h1><a href="#about" onClick={() => setIsMenuOpen(false)}>About</a></h1>
-          <h1><a href="#projects" onClick={() => setIsMenuOpen(false)}>Projects</a></h1>
-          <h1><a href="#contact" onClick={() => setIsMenuOpen(false)}>Contacts</a></h1>
-          <h1 className="px-4 py-2 border-2 border-cyenH rounded-lg hover:bg-cyenH hover:text-zinc-800 transition ease-linear flex items-center gap-2 justify-start">
-            <a href="https://drive.google.com/file/d/14P4ubUTCrhKJLlxcSworEaZJWLFORhtY/view?usp=drivesdk" className="flex items-center gap-2" target="_blank">
-              <FaRegFilePdf />
-              Resume
+        <div className="flex items-center gap-3 lg:gap-7">
+        <nav className="hidden lg:flex items-center gap-7 font-[SplineSans] font-medium">
+          {links.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              className={`nav-link transition-colors ${active === href ? "active" : ""}`}
+            >
+              {label}
             </a>
-          </h1>
+          ))}
+          <a
+            href="https://drive.google.com/file/d/1bJ16JlfljhAaTEP5GadBev6tNZRLSWoF/view?usp=drivesdk"
+            className="btn-outline !py-2 !px-4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FaRegFilePdf />
+            Resume
+          </a>
+        </nav>
+
+        <ThemeControls />
+
+        <button
+          aria-label="Open menu"
+          className="lg:hidden text-2xl w-10 h-10 grid place-items-center rounded-lg border border-white/10"
+          onClick={() => setIsMenuOpen(true)}
+        >
+          <i className="ri-menu-3-line"></i>
+        </button>
+        </div>
+      </div>
+
+      {/* Reading progress */}
+      <div
+        className="absolute left-0 bottom-0 h-[2px] bg-cyenH transition-[width] duration-100"
+        style={{ width: `${progress}%` }}
+      ></div>
+
+      {/* Mobile menu backdrop */}
+      <div
+        className={`lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${
+          isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={() => setIsMenuOpen(false)}
+      ></div>
+
+      {/* Mobile menu drawer */}
+      <div
+        className={`lg:hidden fixed top-0 right-0 h-screen w-[80%] max-w-xs bg-zinc-900 border-l border-white/5 p-6 z-40 transition-transform duration-300 ease-out ${
+          isMenuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex justify-end">
+          <button
+            aria-label="Close menu"
+            className="text-2xl w-10 h-10 grid place-items-center rounded-lg border border-white/10"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <i className="ri-close-line"></i>
+          </button>
+        </div>
+        <nav className="flex flex-col mt-8 gap-2 font-[SplineSans] font-medium text-lg">
+          {links.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={() => setIsMenuOpen(false)}
+              className={`px-3 py-3 rounded-lg transition-colors ${
+                active === href ? "bg-cyenH/10 text-cyenH" : "hover:bg-white/5"
+              }`}
+            >
+              {label}
+            </a>
+          ))}
+          <a
+            href="https://drive.google.com/file/d/14P4ubUTCrhKJLlxcSworEaZJWLFORhtY/view?usp=drivesdk"
+            className="btn-outline mt-4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FaRegFilePdf />
+            Resume
+          </a>
         </nav>
       </div>
-    </div>
+    </header>
   );
 };
 

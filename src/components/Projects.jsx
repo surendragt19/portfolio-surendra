@@ -1,4 +1,5 @@
 import CardProject from "./CardProject";
+import SectionTitle from "./SectionTitle";
 
 const Projects = () => {
     const project1 = {
@@ -52,22 +53,34 @@ const Projects = () => {
     };
 
 
-    const projects = [project1, project2,project3,project4,project5,project6];
+    const project7 = {
+        title: "Recruitment Portal",
+        description: "Built a recruitment portal with candidate and recruiter dashboards, resume management, authentication and job search via REST APIs.",
+        link: "https://job-frontend-rho.vercel.app/",
+        github: "https://github.com/surendragt19",
+        image: "./assets/images/recruitment-portal.svg",
+        technology: ["MERN Stack","JWT","MongoDB","REST APIs"],
+    };
+    const project8 = {
+        title: "TrueVote",
+        description: "Built an AI-based online voting system with facial recognition for voter verification, secure authentication and voting management.",
+        link: "https://github.com/surendragt19/TrueVote-AIBased-EVoting-System",
+        github: "https://github.com/surendragt19/TrueVote-AIBased-EVoting-System",
+        image: "./assets/images/truevote.svg",
+        technology: ["MERN Stack","TensorFlow","Face-api.js","JWT"],
+    };
+
+    const projects = [project1, project2,project3,project4,project5,project6,project7,project8];
 
     return (
-        <div id="projects" className="project-section w-full lg:px-32 px-7 py-10 space-y-8">
-            <div className="flex items-center lg:w-1/2 w-full gap-5">
-                <h1 className="lg:text-4xl text-2xl text-cyenH font-bold font-[SplineSans] uppercase tracking-wide">
-                    Projects
-                </h1>
-                <div className="h-[2px] bg-zinc-600 flex-grow"></div>
-            </div>
-            <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 overflow-y-auto">
+        <section id="projects" className="section">
+            <SectionTitle index="03" title="Projects" subtitle="A selection of things I've built, from full-stack web apps to AI-powered systems." />
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                 {projects.map((project, index) => (
                     <CardProject key={index} project={project} />
                 ))}
             </div>
-        </div>
+        </section>
     );
 };
 
